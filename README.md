@@ -9,10 +9,13 @@ Live at **https://lucyandphiswedding.com** (password protected).
 | `functions/api/rsvp.js` | Checks each RSVP and passes it to the Google Sheet |
 | `apps-script/Code.gs` | Template of the script inside the "Wedding RSVPs" Google Sheet (the live copy holds the secret) |
 
-Hosting: Cloudflare Pages, connected to this GitHub repo. Build command empty,
-build output directory `public`. Every commit to `main` republishes in about a minute.
+Hosting: a Cloudflare **Worker** named `wedding` with static assets, connected to this
+GitHub repo. `wrangler.jsonc` points it at `worker/index.js`, which runs the password
+gate and RSVP handler from `functions/` in front of the files in `public/`. The name in
+`wrangler.jsonc` must match the Worker's name in Cloudflare or the build fails. Every
+commit to `main` republishes in about a minute.
 
-Cloudflare secrets (Settings → Variables and Secrets): `SITE_PASSWORD`, `AUTH_SECRET`,
+Cloudflare secrets (Worker → Settings → Variables and Secrets): `SITE_PASSWORD`, `AUTH_SECRET`,
 `RSVP_SCRIPT_URL`, `RSVP_SCRIPT_SECRET`. Never put their values in this repo.
 
 ## Common changes
