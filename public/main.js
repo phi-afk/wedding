@@ -122,7 +122,7 @@
 
   function showThanks() {
     var yes = attending === 'yes';
-    document.getElementById('thanks-title').textContent = yes ? 'See you in Playa!' : 'You’ll be missed';
+    document.getElementById('thanks-title').textContent = yes ? 'See you in Playa del Carmen!' : 'You’ll be missed';
     document.getElementById('thanks-body').textContent = yes
       ? 'Your RSVP is in. If you haven’t booked yet, please register through our Flight Centre page by January 13, 2027.'
       : 'Thank you for letting us know. We’ll be thinking of you on the beach.';
