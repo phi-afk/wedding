@@ -30,7 +30,8 @@ body {
 }
 a { color: var(--navy); }
 a:hover { color: var(--terracotta); }
-section[id] { scroll-margin-top: 84px; }
+/* header is 64px logo + 2×12px padding + 1px rule = 89px; leave a little air */
+section[id] { scroll-margin-top: 96px; }
 /* height:auto — the width/height attributes (there to reserve space while
    loading) would otherwise fix the height and override aspect-ratio */
 img { display: block; max-width: 100%; height: auto; }
@@ -88,11 +89,9 @@ input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible
   max-width: 1280px; margin: 0 auto; padding: 12px var(--gutter);
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px;
 }
-.monogram {
-  text-decoration: none; display: flex; align-items: center; justify-content: center;
-  width: 52px; height: 52px; border: 1px solid var(--navy); border-radius: 50%;
-  font-family: var(--serif); font-style: italic; font-size: 20px; color: var(--navy);
-}
+/* dog logo: transparent PNG with its own navy rings, so no border or background */
+.logo { display: flex; align-items: center; flex: none; text-decoration: none; }
+.logo img { height: 64px; width: auto; }
 .nav-links {
   display: flex; flex-wrap: wrap; justify-content: center; gap: 0 30px;
   font-size: 12px; letter-spacing: .22em; text-transform: uppercase; font-weight: 400;
@@ -312,12 +311,12 @@ input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible
 /* ================= phone ================= */
 @media (max-width: 760px) {
   :root { --gutter: 20px; }
-  section[id] { scroll-margin-top: 76px; }
+  section[id] { scroll-margin-top: 78px; } /* 48px logo + 2×10px + 1px = 69px header */
   .wrap { padding-top: 72px; padding-bottom: 72px; }
 
   /* compact menu: monogram · Menu · RSVP, links drop down underneath */
   .nav { padding-top: 10px; padding-bottom: 10px; }
-  .monogram { width: 46px; height: 46px; font-size: 18px; }
+  .logo img { height: 48px; }
   .menu-btn { display: block; }
   .nav-rsvp { padding: 12px 20px; }
   .nav-links {
