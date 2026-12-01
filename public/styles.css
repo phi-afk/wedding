@@ -314,7 +314,7 @@ input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible
   section[id] { scroll-margin-top: 78px; } /* 48px logo + 2×10px + 1px = 69px header */
   .wrap { padding-top: 72px; padding-bottom: 72px; }
 
-  /* compact menu: monogram · Menu · RSVP, links drop down underneath */
+  /* compact menu: logo · Menu · RSVP, links drop down underneath */
   .nav { padding-top: 10px; padding-bottom: 10px; }
   .logo img { height: 48px; }
   .menu-btn { display: block; }
