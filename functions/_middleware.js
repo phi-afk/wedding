@@ -155,7 +155,7 @@ input:focus,button:focus-visible{outline:2px solid #A4552F;outline-offset:2px}
 <p class="date">Sunday, November 28, 2027 · Playa del Carmen</p>
 <form method="post" action="/login">
 <label for="password">Password</label>
-<input id="password" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required autofocus${wrong ? ' aria-invalid="true" aria-describedby="err"' : ''}>
+<input id="password" name="password" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required autofocus${wrong ? ' aria-invalid="true" aria-describedby="err"' : ''}>
 <input type="hidden" name="next" value="${escapeHtml(next)}">
 ${wrong ? '<p class="err" id="err" role="alert">That password didn’t match. Please check your invitation and try again.</p>' : ''}
 <button type="submit">Enter</button>
