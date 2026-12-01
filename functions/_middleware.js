@@ -18,6 +18,14 @@ export async function onRequest(context) {
   const { request, env, next } = context;
   const url = new URL(request.url);
 
+  // The login cookie is Secure, so a browser on http:// accepts the password
+  // but drops the cookie and lands back on the password page. Phones typing
+  // the bare domain hit exactly that; always move them to https:// first.
+  if (url.protocol === 'http:') {
+    url.protocol = 'https:';
+    return Response.redirect(url.toString(), 301);
+  }
+
   if (!env.SITE_PASSWORD || !env.AUTH_SECRET) {
     return new Response('Site is not configured yet: set SITE_PASSWORD and AUTH_SECRET in Cloudflare.', {
       status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' },
