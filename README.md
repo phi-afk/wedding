@@ -6,6 +6,7 @@ Live at **https://lucyandphiswedding.com** (password protected).
 |---|---|
 | `public/` | The website itself: `index.html` (all the words), `styles.css`, `main.js`, `photos/` |
 | `functions/_middleware.js` | Password gate in front of every page and photo |
+| `public/email/` | Images for the emailed invitation. **Public, no password** (email apps can't sign in), so put nothing else here |
 | `functions/api/rsvp.js` | Checks each RSVP and passes it to the Google Sheet |
 | `apps-script/Code.gs` | Template of the script inside the "Wedding RSVPs" Google Sheet (the live copy holds the secret) |
 

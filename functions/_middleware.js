@@ -15,6 +15,12 @@ const MAX_AGE = 60 * 60 * 24 * 180; // stay signed in for 180 days
 // link-preview image.
 const PUBLIC_PATHS = new Set(['/robots.txt', '/favicon.ico', '/apple-touch-icon.png', '/og.jpg']);
 
+// Images for the emailed invitation. Email apps fetch images anonymously
+// (Gmail through its own image proxy), so these can't sit behind the
+// password. Keep this folder to email images only: anything put in it is
+// public. URL parsing has already resolved any '..' in the path.
+const PUBLIC_PREFIX = '/email/';
+
 export async function onRequest(context) {
   const { request, env, next } = context;
   const url = new URL(request.url);
@@ -34,6 +40,7 @@ export async function onRequest(context) {
   }
 
   if (PUBLIC_PATHS.has(url.pathname)) return withHeaders(await next(), 'public, max-age=3600');
+  if (url.pathname.startsWith(PUBLIC_PREFIX)) return withHeaders(await next(), 'public, max-age=86400');
 
   const token = await sign(env.AUTH_SECRET, 'v1:' + normalise(env.SITE_PASSWORD));
 
