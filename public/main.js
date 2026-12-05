@@ -68,7 +68,7 @@
     wrap.className = 'field';
     var label = document.createElement('label');
     label.htmlFor = id;
-    label.textContent = kind === 'adult' ? 'Adult ' + n + ' name' : 'Kid ' + n + ' name (optional)';
+    label.textContent = kind === 'adult' ? 'Adult ' + n + ' name (17+)' : 'Kid ' + n + ' name (optional)';
     var input = document.createElement('input');
     input.id = id;
     input.type = 'text';
