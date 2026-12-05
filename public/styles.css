@@ -272,6 +272,7 @@ input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible
 }
 .choice button[aria-pressed="true"] { background: var(--navy); color: var(--ivory); }
 .if-yes { display: flex; flex-direction: column; gap: 24px; }
+.names { display: flex; flex-direction: column; gap: 24px; }
 .form-error { color: #B3261E; font-weight: 400; }
 .send {
   align-self: flex-start; margin-top: 8px; background: var(--navy); color: var(--ivory); border: 0;

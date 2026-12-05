@@ -14,7 +14,8 @@ const SECRET = 'PASTE_RSVP_SCRIPT_SECRET_HERE';   // same value as RSVP_SCRIPT_S
 const NOTIFY_EMAIL = 'Lucyliu910@gmail.com';      // who gets an email for every RSVP
 const SHEET_NAME = 'RSVPs';
 
-const HEADERS = ['Received', 'Name(s)', 'Email', 'Attending', 'Adults (17+)', 'Kids (16 and under)',
+const KIDS_NAMES = "Kids' names";
+const HEADERS = ['Received', 'Name(s)', 'Email', 'Attending', 'Adults (17+)', 'Kids (16 and under)', KIDS_NAMES,
                  'Booked trip?', 'Dietary needs', 'Song request', 'Note', 'Status'];
 
 function doPost(e) {
@@ -61,6 +62,7 @@ function doPost(e) {
       yes ? 'Yes' : 'No',
       yes ? Number(r.adults) : '',
       yes ? Number(r.kids) : '',
+      cell_(r.kidNames),
       cell_(r.booked),
       cell_(r.dietary),
       cell_(r.song),
@@ -78,9 +80,12 @@ function doPost(e) {
     const subject = (isUpdate ? 'Updated RSVP: ' : 'RSVP: ') + r.name + (yes ? ' — attending' : ' — declined');
     const lines = [
       'Name(s): ' + r.name,
-      'Email: ' + r.email,
-      'Attending: ' + (yes ? 'Yes' : 'No'),
     ];
+    if (r.kidNames) lines.push("Kids' names: " + r.kidNames);
+    lines.push(
+      'Email: ' + r.email,
+      'Attending: ' + (yes ? 'Yes' : 'No')
+    );
     if (yes) {
       lines.push('Adults (17+): ' + r.adults, 'Kids (16 and under): ' + r.kids,
                  'Booked trip?: ' + r.booked, 'Dietary needs: ' + (r.dietary || '—'),
@@ -112,7 +117,20 @@ function getSheet_() {
     sheet.setFrozenRows(1);
     sheet.getRange('A:A').setNumberFormat('mmm d, yyyy h:mm am/pm');
     sheet.setColumnWidths(1, HEADERS.length, 160);
-    sheet.setColumnWidth(10, 320);
+    sheet.setColumnWidth(HEADERS.indexOf('Note') + 1, 320);
+    return sheet;
+  }
+  // Sheets made before guests named each person have no "Kids' names"
+  // column: add it after the kids count, which shifts the older rows' later
+  // cells along with it, so every row still lines up with the headers.
+  const head = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  if (head.indexOf(KIDS_NAMES) === -1) {
+    const after = head.indexOf('Kids (16 and under)') + 1;
+    if (after > 0) {
+      sheet.insertColumnAfter(after);
+      sheet.getRange(1, after + 1).setValue(KIDS_NAMES).setFontWeight('bold').setBackground('#F2EADD');
+      sheet.setColumnWidth(after + 1, 160);
+    }
   }
   return sheet;
 }

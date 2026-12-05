@@ -56,6 +56,45 @@
     b.addEventListener('click', function () { setAttending(b.getAttribute('data-attending')); });
   });
 
+  // One name field per guest: adults first (required), then kids (optional).
+  // Lowering a number hides fields rather than deleting them, so a name typed
+  // in isn't lost if the guest changes their mind and raises it again.
+  var namesBox = document.getElementById('rsvp-names');
+  function nameInputs(kind) { return namesBox.querySelectorAll('input[data-guest="' + kind + '"]'); }
+
+  function addNameField(kind, n) {
+    var id = 'rsvp-' + kind + '-' + n;
+    var wrap = document.createElement('div');
+    wrap.className = 'field';
+    var label = document.createElement('label');
+    label.htmlFor = id;
+    label.textContent = kind === 'adult' ? 'Adult ' + n + ' name' : 'Kid ' + n + ' name (optional)';
+    var input = document.createElement('input');
+    input.id = id;
+    input.type = 'text';
+    input.placeholder = 'First and last name';
+    input.maxLength = 100;
+    input.autocomplete = 'off';
+    input.setAttribute('data-guest', kind);
+    if (kind === 'adult') input.required = true;
+    wrap.appendChild(label);
+    wrap.appendChild(input);
+    // adults stay above kids
+    var firstKid = kind === 'adult' && nameInputs('kid')[0];
+    namesBox.insertBefore(wrap, firstKid ? firstKid.parentNode : null);
+  }
+
+  function syncNames() {
+    [['adult', 'adults'], ['kid', 'kids']].forEach(function (k) {
+      var want = Number(field(k[1]).value);
+      for (var n = nameInputs(k[0]).length + 1; n <= want; n++) addNameField(k[0], n);
+      nameInputs(k[0]).forEach(function (input, i) { input.parentNode.hidden = i >= want; });
+    });
+  }
+  field('adults').addEventListener('change', syncNames);
+  field('kids').addEventListener('change', syncNames);
+  syncNames(); // a browser may restore the numbers on Back
+
   function showError(msg, input) {
     errorBox.textContent = msg;
     errorBox.hidden = false;
@@ -68,13 +107,27 @@
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     errorBox.hidden = true;
-    var name = field('name').value.trim();
+    var adults = Number(field('adults').value);
+    var kids = Number(field('kids').value);
+    var adultInputs = nameInputs('adult');
+    var adultNames = [];
+    for (var i = 0; i < adults; i++) {
+      var v = adultInputs[i].value.trim();
+      if (!v) return showError(adults === 1 ? 'Please enter your name.' : 'Please enter a name for Adult ' + (i + 1) + '.', adultInputs[i]);
+      adultNames.push(v);
+    }
+    var kidNames = [];
+    nameInputs('kid').forEach(function (input, i) {
+      if (i < kids && input.value.trim()) kidNames.push(input.value.trim());
+    });
     var email = field('email').value.trim();
-    if (!name) return showError('Please enter your name(s) as on the invitation.', field('name'));
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showError('Please enter a valid email address.', field('email'));
 
     var data = {
-      name: name,
+      adults: adults,
+      kids: kids,
+      adultNames: adultNames,
+      kidNames: kidNames,
       email: email,
       attending: attending,
       note: field('note').value.trim(),
@@ -82,8 +135,6 @@
       elapsed: Date.now() - loadedAt     // bots submit instantly
     };
     if (attending === 'yes') {
-      data.adults = Number(field('adults').value);
-      data.kids = Number(field('kids').value);
       data.booked = field('booked').value;
       data.dietary = field('diet').value.trim();
       data.song = field('song').value.trim();
@@ -137,6 +188,6 @@
   document.getElementById('edit-rsvp').addEventListener('click', function () {
     thanks.hidden = true;
     form.hidden = false;
-    field('name').focus();
+    field('adult-1').focus();
   });
 })();

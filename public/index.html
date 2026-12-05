@@ -295,9 +295,22 @@
 
     <div class="rsvp-main">
       <form class="rsvp-form" id="rsvp-form" novalidate>
-        <div class="field">
-          <label for="rsvp-name">Your name(s) as on the invitation</label>
-          <input id="rsvp-name" name="name" type="text" placeholder="First and last name" autocomplete="name" maxlength="200" required>
+        <div class="row-2">
+          <div class="field">
+            <label for="rsvp-adults">Adults (17+)</label>
+            <select id="rsvp-adults" name="adults"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+          </div>
+          <div class="field">
+            <label for="rsvp-kids">Kids (16 and under)</label>
+            <select id="rsvp-kids" name="kids"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
+          </div>
+        </div>
+        <!-- one name per guest; main.js adds a field for each adult and kid chosen above -->
+        <div class="names" id="rsvp-names">
+          <div class="field">
+            <label for="rsvp-adult-1">Adult 1 name</label>
+            <input id="rsvp-adult-1" data-guest="adult" type="text" placeholder="First and last name" autocomplete="name" maxlength="100" required>
+          </div>
         </div>
         <div class="field">
           <label for="rsvp-email">Email</label>
@@ -312,16 +325,6 @@
         </fieldset>
 
         <div class="if-yes" id="if-yes">
-          <div class="row-2">
-            <div class="field">
-              <label for="rsvp-adults">Adults (17+)</label>
-              <select id="rsvp-adults" name="adults"><option>1</option><option>2</option><option>3</option><option>4</option></select>
-            </div>
-            <div class="field">
-              <label for="rsvp-kids">Kids (16 and under)</label>
-              <select id="rsvp-kids" name="kids"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
-            </div>
-          </div>
           <div class="field">
             <label for="rsvp-booked">Have you booked your trip?</label>
             <select id="rsvp-booked" name="booked"><option>Yes, booked with Flight Centre</option><option>Not yet — booking soon</option></select>

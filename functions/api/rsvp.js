@@ -24,16 +24,33 @@ export async function onRequestPost({ request, env }) {
   // faster than a person can type. Pretend it worked so bots learn nothing.
   if (text(body.website, 500) || Number(body.elapsed) < 2500) return ok();
 
-  const name = text(body.name, 200);
   const email = text(body.email, 254);
   const attending = body.attending === 'yes' ? 'yes' : body.attending === 'no' ? 'no' : '';
+  const adults = whole(body.adults, 1, 4);
+  const kids = whole(body.kids, 0, 4);
 
-  if (!name) return fail(400, 'Please enter your name(s) as on the invitation.');
+  // One name per guest: every adult named, kids' names optional. A page
+  // loaded before the per-guest fields existed sends a single "name" instead.
+  let name, kidNames = '';
+  if (Array.isArray(body.adultNames)) {
+    if (adults === null || kids === null) return fail(400, 'Please check the number of guests.');
+    const adultNames = body.adultNames.slice(0, adults).map((n) => text(n, 100));
+    if (adultNames.length !== adults || adultNames.some((n) => !n)) {
+      return fail(400, adults === 1 ? 'Please enter your name.' : 'Please enter a name for every adult.');
+    }
+    name = joinNames(adultNames);
+    kidNames = joinNames((Array.isArray(body.kidNames) ? body.kidNames : [])
+      .slice(0, kids).map((n) => text(n, 100)).filter(Boolean));
+  } else {
+    name = text(body.name, 200);
+    if (!name) return fail(400, 'Please enter your name(s) as on the invitation.');
+  }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail(400, 'Please enter a valid email address.');
   if (!attending) return fail(400, 'Please let us know if you can join us.');
 
   const rsvp = {
     name,
+    kidNames,
     email,
     attending,
     adults: '',
@@ -45,8 +62,8 @@ export async function onRequestPost({ request, env }) {
   };
 
   if (attending === 'yes') {
-    rsvp.adults = whole(body.adults, 1, 4);
-    rsvp.kids = whole(body.kids, 0, 4);
+    rsvp.adults = adults;
+    rsvp.kids = kids;
     rsvp.booked = BOOKED.includes(body.booked) ? body.booked : '';
     rsvp.dietary = text(body.dietary, 500);
     rsvp.song = text(body.song, 200);
@@ -85,6 +102,12 @@ export function onRequest() {
 function text(v, max) {
   if (typeof v !== 'string') return '';
   return v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, max);
+}
+
+// "Anna Tran" / "Anna Tran & Ben Tran" / "Anna Tran, Ben Tran & Chloe Tran"
+function joinNames(names) {
+  if (names.length < 2) return names[0] || '';
+  return names.slice(0, -1).join(', ') + ' & ' + names[names.length - 1];
 }
 
 function whole(v, min, max) {
