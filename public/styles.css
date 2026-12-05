@@ -232,6 +232,7 @@ input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible
 /* ---------- RSVP ---------- */
 .rsvp { max-width: 1180px; display: flex; flex-wrap: wrap; gap: 64px; align-items: flex-start; }
 .rsvp-side { flex: 1 1 320px; display: flex; flex-direction: column; gap: 18px; }
+.rsvp-head { display: flex; flex-direction: column; gap: 18px; }
 .rsvp-side h2 { font-family: var(--serif); font-weight: 300; font-size: clamp(56px, 12vw, 84px); line-height: 1; letter-spacing: .12em; color: var(--navy); }
 .rsvp-side .lead { color: var(--text-2); }
 .important { background: var(--ivory); border-top: 3px solid var(--terracotta); padding: 26px 28px; display: flex; flex-direction: column; gap: 12px; }
@@ -306,6 +307,19 @@ input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible
   .step + .step { border-top: 1px solid var(--rule); }
   .photo-row .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .story-photos { margin-left: auto; margin-right: auto; }
+}
+
+/* RSVP stacked (the two columns stop fitting below ~928px): the booking box
+   sat between the heading and the form, filling a phone screen, and guests
+   took it for the whole RSVP. Order it heading · form · booking box · photo. */
+@media (max-width: 927px) {
+  .rsvp { row-gap: 40px; }
+  .rsvp-side { display: contents; }
+  .rsvp-head, .rsvp-main, .important { flex-basis: 100%; }
+  .rsvp-head { order: 0; }
+  .rsvp-main { order: 1; }
+  .important { order: 2; }
+  .rsvp-photo { order: 3; margin-left: auto; margin-right: auto; }
 }
 
 /* ================= phone ================= */
